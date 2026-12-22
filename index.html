@@ -1,1 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUMMY SNACKS</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
+<div id="login" class="login">
+<div class="loginBox">
+<img src="logo.png" onerror="this.style.display='none'">
+<div style="font-weight:900;font-size:24px;color:#ff2e7a;margin-top:8px">YUMMY SNACKS</div>
+<div id="loginDireccion" style="font-size:12px;color:#888;margin:4px 0 14px"></div>
+<input id="loginUser">
+<input id="loginPass" type="password">
+<button class="btnCobrar" onclick="entrar()">Entrar</button>
+<p id="loginMsg" style="color:#e11d48;font-weight:bold;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="top">
+<div style="display:flex;align-items:center;gap:10px">
+<img src="logo.png" onerror="this.style.display='none'" alt="YUMMY SNACKS">
+<div><b id="nombreTop">YUMMY SNACKS</b><br><small id="direccionTop" style="color:#888"></small></div>
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<div class="atendiendo" id="atendiendoTop">Atendiendo: admin</div>
+<button onclick="salir()">Salir</button>
+</div>
+</div>
+<div class="menu">
+<button class="act" onclick="ver('ventas',this)">VENTAS</button>
+<button onclick="ver('corte',this)">CORTE</button>
+<button onclick="ver('inventario',this)">INVENTARIO</button>
+<button onclick="ver('reportes',this)">REPORTES</button>
+<button onclick="ver('config',this)">CONFIGURACIÓN</button>
+<button onclick="ver('usuarios',this)">USUARIOS</button>
+</div>
+
+<div id="v-ventas" class="wrap">
+<div class="card acum"><span>ACUMULADO SIN CORTAR</span><span id="acumTxt">$0.00 • 0 snacks</span></div>
+<div class="card dolar"><span>DÓLAR HOY: $<span id="dolarTxt">19.91</span></span><span><input id="dolarInput" type="number" step="0.01" value="19.91"> <button onclick="actualizarDolar()" style="padding:8px 12px;border-radius:10px;background:#0b1526;color:#fff;border:none;cursor:pointer">Actualizar</button></span></div>
+<div class="card"><input id="buscador" oninput="renderProductos()"></div>
+<div class="card"><div class="cats" id="cats"></div><div id="productos" class="grid"></div></div>
+<div class="card"><h3>Ticket Actual</h3><div style="overflow:auto"><table><thead><tr><th>Snack</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead><tbody id="ticket"></tbody></table></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:900;color:#ff2e7a"><span>Atendiendo:</span><span id="atendiendoTicket">admin</span></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>TOTAL</h3><div style="text-align:right"><h2 id="totalTxt" style="font-size:28px">$0.00 MXN</h2><small id="totalUsdTxt" style="color:#0369a1;font-weight:bold"></small></div></div>
+<div class="row" style="margin-top:12px"><div><label>Moneda</label><select id="moneda" onchange="calcular()"><option value="MXN">Pesos MXN</option><option value="USD">Dólares USD</option></select></div><div><label>¿Con cuánto paga?</label><input id="paga" type="number" oninput="calcular()"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:900;font-size:19px"><span>CAMBIO:</span><span id="cambioTxt">$0.00</span></div>
+<div class="row" style="margin-top:10px"><div><label>Método de pago</label><select id="metodo" onchange="toggleTerminal()"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Mixto</option></select></div><div><label>Banco / Terminal</label><select id="terminal"><option>Clip</option><option>BBVA</option><option>Banorte</option><option>Santander</option><option>Mercado Pago</option><option>Otra</option></select></div></div>
+<div id="cajaTarjeta" class="tarjetaBox hidden">
+<b id="textoCobrarTerminal">COBRAR EN TERMINAL</b>
+<label>Folio / Autorización</label>
+<input id="folioTarjeta">
+</div>
+<div id="cajaTransferencia" class="tarjetaBox hidden" style="background:#dcfce7;border-color:#16a34a">
+<b>Transferencia</b>
+<label>Folio / Referencia</label>
+<input id="folioTransferencia">
+</div>
+<div style="margin-top:12px"><label>Celular del Cliente</label><input id="celCliente" type="tel" placeholder="624 123 4567"></div>
+<button class="btnCobrar" onclick="cobrar()">COBRAR VENTA</button>
+<button id="btnWsp" class="btnWsp hidden" onclick="enviarImagenWsp()">Enviar Imagen del Ticket por WhatsApp</button>
+<button class="btnGris" onclick="limpiarTicket()">Limpiar</button><p id="msgVenta" style="text-align:center;font-weight:bold;margin-top:10px"></p></div>
+</div>
+
+<div id="v-corte" class="wrap hidden">
+<div class="card"><h2>Corte de Caja</h2>
+<div id="corteInfo"></div>
+<div class="corteGrid" id="corteMetodos"></div>
+<div class="corteGrid" id="corteMoneda"></div>
+<div id="corteBancos"></div>
+<div id="corteFolios"></div>
+<div id="corteUsuarios"></div>
+<div class="row" style="margin-top:12px"><div><label>Efectivo en caja</label><input id="cajaContado" type="number"></div><div><label>Nota</label><input id="cajaNota"></div></div>
+<button class="btnVerde" onclick="hacerCorte()">HACER CORTE Y DEJAR EN $0</button>
+<button class="btnAzul" onclick="imprimirUltimoCorte()">Imprimir Último Corte Realizado</button>
+<p id="msgCorte"></p></div>
+<div class="card"><h3>Historial de Cortes</h3><div id="histCortes"></div></div>
+</div>
+
+<div id="v-inventario" class="wrap hidden"><div class="card"><h2>Inventario</h2><div class="row"><div><label>Nombre del Snack</label><input id="invNombre"></div><div><label>Categoría</label><select id="invCat"><option>Dulces</option><option>Salados</option><option>Gomitas</option><option>Chocolates</option><option>Bebidas</option><option>Botanas</option></select></div></div><div class="row" style="margin-top:10px"><div><label>Precio</label><input id="invPrecio" type="number"></div><div><label>Stock</label><input id="invStock" type="number"></div></div><div style="margin-top:12px"><label>Foto del Producto</label><input id="invImagen" type="file" accept="image/*" onchange="previewFoto(this)"><img id="previewImg" class="previewImg"></div><button class="btnVerde" onclick="agregarProd()">AGREGAR SNACK</button></div><div class="card"><div id="listaInv"></div></div></div>
+
+<div id="v-config" class="wrap hidden"><div class="card"><h2>Configuración</h2><div class="row"><div><label>Nombre del Negocio</label><input id="cfgNombre"></div><div><label>Teléfono / WhatsApp</label><input id="cfgTelefono"></div></div><div style="margin-top:10px"><label>Dirección</label><input id="cfgDireccion"></div><button class="btnAzul" onclick="detectarUbicacion()">Detectar mi ubicación automática</button><p id="msgUbicacion" style="font-size:12px;color:#0369a1;margin-top:6px"></p><div style="margin-top:10px"><label>Mensaje del Ticket</label><input id="cfgMensaje"></div><button class="btnVerde" onclick="guardarConfig()">GUARDAR CONFIGURACIÓN</button><button class="btnAzul" onclick="verTicketPrueba()">VER TICKET DE PRUEBA</button><p id="msgConfig" style="text-align:center;font-weight:bold;margin-top:10px"></p></div><div class="card"><h3>Vista previa del ticket</h3><div id="previewTicket" style="border:2px dashed #ff2e7a;border-radius:12px;padding:14px;text-align:center"></div></div></div>
+
+<div id="v-reportes" class="wrap hidden"><div class="card"><h2>Reportes</h2><p id="repResumen" style="line-height:1.8;margin:10px 0"></p><button class="btnAzul" onclick="exportarCSV()">Exportar Ventas a Excel (CSV)</button><button class="btnGris" onclick="borrarTodo()">Borrar todo</button></div><div class="card"><h3>Últimas Ventas</h3><div id="listaVentas"></div></div></div>
+
+<div id="v-usuarios" class="wrap hidden"><div class="card"><h2>Usuarios</h2><div class="row" style="margin-top:10px"><div><input id="usuNombre"></div><div><input id="usuPass"></div></div><button class="btnVerde" onclick="agregarUsuario()">Agregar Usuario</button><div id="listaUsu" style="margin-top:12px"></div></div></div>
+
+<canvas id="canvasTicket" width="600" height="900" style="display:none"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
