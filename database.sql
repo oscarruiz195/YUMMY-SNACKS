@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS yummy_snacks CHARACTER SET utf8mb4;
+USE yummy_snacks;
+CREATE TABLE IF NOT EXISTS configuracion (id INT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(100), direccion TEXT, telefono VARCHAR(50), mensaje TEXT);
+CREATE TABLE IF NOT EXISTS usuarios (id INT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(100) UNIQUE, pass VARCHAR(255), rol VARCHAR(20) DEFAULT 'cajero');
+CREATE TABLE IF NOT EXISTS productos (id BIGINT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(200), categoria VARCHAR(100), precio DECIMAL(10,2), stock INT, img MEDIUMTEXT);
+CREATE TABLE IF NOT EXISTS ventas (id BIGINT PRIMARY KEY AUTO_INCREMENT, fecha DATETIME DEFAULT CURRENT_TIMESTAMP, total DECIMAL(10,2), moneda VARCHAR(10), paga DECIMAL(10,2), metodo VARCHAR(30), terminal VARCHAR(50), folio VARCHAR(100), cambio DECIMAL(10,2), prendas INT, cel VARCHAR(20), atendido_por VARCHAR(100));
+CREATE TABLE IF NOT EXISTS venta_detalle (id BIGINT PRIMARY KEY AUTO_INCREMENT, venta_id BIGINT, nombre VARCHAR(200), precio DECIMAL(10,2), cant INT, FOREIGN KEY (venta_id) REFERENCES ventas(id));
+CREATE TABLE IF NOT EXISTS cortes (id BIGINT PRIMARY KEY AUTO_INCREMENT, fecha DATETIME DEFAULT CURRENT_TIMESTAMP, esperado DECIMAL(10,2), contado DECIMAL(10,2), diferencia DECIMAL(10,2), nota TEXT, cortado_por VARCHAR(100), desglose JSON);
+INSERT INTO usuarios (nombre, pass, rol) VALUES ('admin','admin','admin');
+INSERT INTO configuracion (nombre,direccion,telefono,mensaje) VALUES ('YUMMY SNACKS','','','Gracias por endulzar tu día con Yummy Snacks. ¡Vuelve pronto! 💖');
+INSERT INTO productos (nombre,categoria,precio,stock) VALUES ('Gomitas Enchiladas','Gomitas',55,30),('Papas Adobadas','Salados',40,25),('Chocolate con Almendras','Chocolates',65,18),('Paleta de Mango','Dulces',35,40),('Refresco de Fresa','Bebidas',30,24),('Cacahuates Japoneses','Botanas',45,22);
